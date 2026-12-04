@@ -12,3 +12,4 @@ public interface AnuncioDAO {
     Optional<Anuncio> buscarPorId(int id);
     boolean eliminar(int id);
 }
+}

@@ -1,0 +1,8 @@
+# Carpetas compiladas de NetBeans
+build/
+dist/
+nbproject/private/
+
+# Archivos compilados
+*.class
+*.jar

@@ -5,3 +5,4 @@ public enum TipoAnuncio {
     SERVICIO,
     TRANSPORTE
 }
+}

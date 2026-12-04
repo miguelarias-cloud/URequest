@@ -834,3 +834,122 @@ textarea {
         padding: 24px 20px;
     }
 }
+
+/* Perfil de usuario en el menú lateral */
+.perfil-menu {
+    padding: 80px 24px 20px;
+    border-bottom: 1px solid rgba(7, 89, 40, 0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: #173c28;
+    font-family: Arial, sans-serif;
+}
+
+.perfil-menu strong {
+    font-size: 18px;
+}
+
+.perfil-menu span {
+    font-size: 13px;
+    color: #526357;
+    word-break: break-all;
+}
+
+.btn_menu_item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 76px;
+    background-color: rgb(236, 230, 213);
+    border: none;
+    box-shadow: 0px 4px 8px rgba(0,0,0,0.15);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(20px, 2.4vw, 28px);
+    color: #173c28;
+    text-decoration: none;
+    cursor: pointer;
+    margin-top: 16px;
+}
+
+.btn_menu_item:hover {
+    background-color: rgb(225, 204, 168);
+}
+
+/* Barra superior del feed con chips de filtro */
+.barra-superior-feed {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.filtros-rapidos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.chip-filtro {
+    padding: 8px 16px;
+    border: 1px solid #075928;
+    border-radius: 999px;
+    background: #fffdf7;
+    color: #075928;
+    font: 600 13px Arial, sans-serif;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.chip-filtro:hover,
+.chip-filtro.activo {
+    background: #075928;
+    color: #f7f0df;
+}
+
+/* Caja de contacto directo en modal de detalle */
+.detalle-contacto-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    background: #e4eddf;
+    border-radius: 6px;
+}
+
+.detalle-contacto-box .anuncio-contacto {
+    margin: 0;
+    font-weight: 700;
+}
+
+.btn-contactar-directo {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    min-height: 38px;
+    font-size: 13px;
+}
+
+/* Botón eliminar  */
+.btn-eliminar-anuncio {
+    margin-top: 14px;
+    padding: 8px 12px;
+    border: 1px solid #9c3227;
+    border-radius: 4px;
+    background: transparent;
+    color: #9c3227;
+    font: 600 12px Arial, sans-serif;
+    cursor: pointer;
+    align-self: flex-start;
+}
+
+.btn-eliminar-anuncio:hover {
+    background: #9c3227;
+    color: #ffffff;
+}
+}

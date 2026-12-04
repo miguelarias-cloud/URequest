@@ -11,6 +11,148 @@
     <div class="capa_superior" id="capa_superior"></div>
 
     <header class="banner">
+        <a href="index.html"><img src="images/URequest_logo.png" alt="URequest" class="logo"></a>
+        <div class="busqueda-anuncios">
+            <button class="barra-busqueda" id="abrir_busqueda" type="button" aria-haspopup="dialog" aria-controls="dialogo_busqueda">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                    <path d="m16 16 5 5"></path>
+                </svg>
+                <span id="texto_busqueda">Buscar anuncios por título o descripción</span>
+                <span class="barra-busqueda-accion">Buscar</span>
+            </button>
+        </div>
+        <button class="btn_menu_desplegable" id="boton_menu_desplegable" aria-label="Abrir menú"></button>        
+    </header>
+
+    <aside class="menu_desplegable" id="menu_desplegable">
+        <button class="btn_cierre_menu_desplegable" id="btn_cierre_menu_desplegable" aria-label="Cerrar menú"></button>
+        <div class="perfil-menu" id="perfil_menu"></div>
+        <button class="btn_menu_item" id="btn_crear_anuncio" type="button">Crear Anuncio</button>
+        <a class="btn_ver_anuncios_usuario" id="btn_ver_anuncios_usuario" href="index.html">Página principal</a>
+        <button class="btn_cerrar_sesion" id="btn_cerrar_sesion" type="button">Cerrar sesión</button>
+    </aside>
+
+    <main class="anuncios-contenido">
+        <div class="barra-superior-feed">
+            <div class="filtros-rapidos" id="filtros_rapidos" role="group" aria-label="Filtrar por categoría">
+                <button type="button" class="chip-filtro activo" data-tipo="TODOS">Todos</button>
+                <button type="button" class="chip-filtro" data-tipo="PRODUCTO">Productos</button>
+                <button type="button" class="chip-filtro" data-tipo="SERVICIO">Servicios</button>
+                <button type="button" class="chip-filtro" data-tipo="TRANSPORTE">Transporte</button>
+            </div>
+            <p class="estado-listado" id="estado_listado" aria-live="polite"></p>
+        </div>
+        <section class="anuncios-grid" id="anuncios_feed" aria-label="Anuncios publicados"></section>
+    </main>
+
+    <!-- Modal Crear Anuncio -->
+    <dialog class="ventana" id="ventana">
+        <form class="campo_texto" id="form_anuncio">
+            <div class="titulo-formulario">
+                <p class="eyebrow">PUBLICACIÓN</p>
+                <h2>Crear anuncio</h2>
+            </div>
+            <label class="campo-formulario">
+                <span>Título</span>
+                <input id="titulo_anuncio" name="titulo" type="text" maxlength="100" placeholder="¿Qué quieres compartir?" required>
+            </label>
+            <div class="opciones">
+                <span class="etiqueta-campo">Tipo de anuncio</span>
+                <div class="opciones-tipo">
+                    <label><input type="radio" name="tipo" value="PRODUCTO" required><span></span> Producto</label>
+                    <label><input type="radio" name="tipo" value="SERVICIO"><span></span> Servicio</label>
+                    <label><input type="radio" name="tipo" value="TRANSPORTE"><span></span> Transporte</label>
+                </div>
+            </div>
+            <label class="campo-formulario">
+                <span>Teléfono o correo de contacto</span>
+                <input id="contacto_anuncio" name="contacto" type="text" maxlength="120" placeholder="Ej. 3001234567 o correo@autonoma.edu.co" required>
+            </label>
+            <div class="caja-desc">
+                <label for="desc">Descripción</label>
+                <textarea id="desc" name="descripcion" maxlength="500" placeholder="Cuéntale a la comunidad los detalles" required></textarea>
+                <span id="contador">0/500</span>
+            </div>
+            <section class="campo-ruta" id="campo_ruta" hidden>
+                <div>
+                    <h3>Marca tu recorrido habitual</h3>
+                    <p>Haz clic en el mapa para añadir puntos en orden desde o hacia la UAM.</p>
+                </div>
+                <div class="mapa-ruta" id="mapa_ruta" aria-label="Mapa para marcar la ruta de transporte"></div>
+                <div class="controles-ruta">
+                    <span id="estado_ruta" aria-live="polite">Marca al menos dos puntos.</span>
+                    <button class="boton-secundario" id="deshacer_ruta" type="button">Deshacer punto</button>
+                    <button class="boton-secundario" id="limpiar_ruta" type="button">Limpiar ruta</button>
+                </div>
+            </section>
+            <p class="mensaje-formulario" id="mensaje_formulario" role="status"></p>
+            <div class="botones">
+                <button type="button" class="btns_ventana_publicar" id="cerrar">Cancelar</button>
+                <button type="submit" class="btns_ventana_publicar">Publicar anuncio</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Modal Búsqueda Avanzada -->
+    <dialog class="ventana ventana-busqueda" id="dialogo_busqueda">
+        <form class="campo_texto" id="form_busqueda">
+            <div class="titulo-formulario">
+                <p class="eyebrow">EXPLORAR</p>
+                <h2>Buscar anuncios</h2>
+            </div>
+            <label class="campo-formulario">
+                <span>Palabras clave</span>
+                <input id="buscar_anuncios" name="texto" type="search" maxlength="100" placeholder="Título o descripción">
+            </label>
+            <label class="campo-formulario">
+                <span>Tipo de anuncio</span>
+                <select id="filtro_tipo" name="tipo">
+                    <option value="TODOS">Todos los tipos</option>
+                    <option value="PRODUCTO">Producto</option>
+                    <option value="SERVICIO">Servicio</option>
+                    <option value="TRANSPORTE">Transporte</option>
+                </select>
+            </label>
+            <div class="botones">
+                <button class="boton-secundario" id="limpiar_busqueda" type="button">Limpiar</button>
+                <button class="btns_ventana_publicar" id="cancelar_busqueda" type="button">Cancelar</button>
+                <button class="btns_ventana_publicar" type="submit">Aplicar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Modal Detalle del Anuncio -->
+    <dialog class="ventana ventana-detalle" id="dialogo_detalle">
+        <div class="campo_texto">
+            <div class="titulo-formulario">
+                <p class="eyebrow">DETALLE DEL ANUNCIO</p>
+                <span class="anuncio-tipo" id="detalle_tipo"></span>
+                <h2 id="detalle_titulo"></h2>
+            </div>
+            <p class="anuncio-descripcion" id="detalle_descripcion"></p>
+            <div class="anuncio-metadata" id="detalle_metadata">
+                <span id="detalle_autor"></span>
+                <span id="detalle_fecha"></span>
+            </div>
+            <div class="detalle-contacto-box">
+                <p class="anuncio-contacto" id="detalle_contacto"></p>
+                <a class="accion-principal btn-contactar-directo" id="btn_contactar_directo" target="_blank" rel="noopener">Contactar ahora</a>
+            </div>
+            <section class="campo-ruta" id="detalle_campo_ruta" hidden>
+                <h3>Recorrido habitual</h3>
+                <div class="mapa-ruta" id="mapa_detalle" aria-label="Mapa del recorrido del anuncio"></div>
+            </section>
+            <div class="botones">
+                <button class="btns_ventana_publicar" id="cerrar_detalle" type="button">Cerrar</button>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script/script.js"></script>
+</body>
+</html>
         <img src="images/URequest_logo.png" alt="URequest" class="logo">
         <div class="busqueda-anuncios">
             <button class="barra-busqueda" id="abrir_busqueda" type="button" aria-haspopup="dialog" aria-controls="dialogo_busqueda">
