@@ -1,3 +1,5 @@
+package Main;
+
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import dao.AnuncioDAO;
@@ -34,7 +36,7 @@ public class Main {
 
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
 
-        //  Registro de usuario
+        // Registro de usuario
         server.createContext("/api/registro", exchange -> {
             if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
                 enviarJson(exchange, 405, "{\"error\":\"Método no permitido\"}");
@@ -53,6 +55,7 @@ public class Main {
                         u.getId(), escaparJson(u.getNombre()), escaparJson(u.getCorreoInstitucional()));
                 enviarJson(exchange, 201, resp);
             } catch (Exception e) {
+                e.printStackTrace();
                 enviarJson(exchange, 400, "{\"error\":\"" + escaparJson(e.getMessage()) + "\"}");
             }
         });
@@ -78,11 +81,12 @@ public class Main {
                     enviarJson(exchange, 401, "{\"error\":\"Correo o contraseña incorrectos.\"}");
                 }
             } catch (Exception e) {
+                e.printStackTrace();
                 enviarJson(exchange, 400, "{\"error\":\"" + escaparJson(e.getMessage()) + "\"}");
             }
         });
 
-        //  Listar, Crear y Eliminar Anuncios
+        // Listar, Crear, Editar y Eliminar Anuncios
         server.createContext("/api/anuncios", exchange -> {
             String method = exchange.getRequestMethod();
             try {
@@ -103,8 +107,29 @@ public class Main {
 
                     Anuncio creado = anuncioService.publicarAnuncio(titulo, tipo, descripcion, contacto, ruta, autor);
                     enviarJson(exchange, 201, "{\"id\":" + creado.getId() + ",\"mensaje\":\"Anuncio publicado\"}");
+                } else if ("PUT".equalsIgnoreCase(method)) {
+                    String body = leerCuerpo(exchange);
+                    String idStr = extraerCampo(body, "id");
+                    if (idStr.isBlank()) {
+                        idStr = extraerNumero(body, "id");
+                    }
+                    int idAnuncio = Integer.parseInt(idStr);
+
+                    String correoAutor = extraerCampo(body, "autorCorreo");
+                    Usuario solicitante = usuarioDAO.buscarPorCorreo(correoAutor)
+                            .orElseThrow(() -> new SecurityException("Usuario no autorizado."));
+
+                    String titulo = extraerCampo(body, "titulo");
+                    TipoAnuncio tipo = TipoAnuncio.valueOf(extraerCampo(body, "tipo"));
+                    String descripcion = extraerCampo(body, "descripcion");
+                    String contacto = extraerCampo(body, "contacto");
+                    List<PuntoRuta> ruta = extraerRuta(body);
+
+                    Anuncio editado = anuncioService.editarAnuncio(
+                            idAnuncio, titulo, tipo, descripcion, contacto, ruta, solicitante);
+                    enviarJson(exchange, 200, "{\"id\":" + editado.getId() + ",\"mensaje\":\"Anuncio actualizado\"}");
                 } else if ("DELETE".equalsIgnoreCase(method)) {
-                    String query = exchange.getRequestURI().getQuery(); // ?id=5&correo=usuario@autonoma.edu.co
+                    String query = exchange.getRequestURI().getQuery();
                     int idAnuncio = Integer.parseInt(obtenerParamQuery(query, "id"));
                     String correo = obtenerParamQuery(query, "correo");
                     Usuario solicitante = usuarioDAO.buscarPorCorreo(correo)
@@ -116,6 +141,7 @@ public class Main {
                     enviarJson(exchange, 405, "{\"error\":\"Método no permitido\"}");
                 }
             } catch (Exception e) {
+                e.printStackTrace();
                 enviarJson(exchange, 400, "{\"error\":\"" + escaparJson(e.getMessage()) + "\"}");
             }
         });
@@ -166,6 +192,12 @@ public class Main {
         Pattern p = Pattern.compile("\"" + clave + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
         Matcher m = p.matcher(json);
         return m.find() ? m.group(1).replace("\\n", "\n").replace("\\\"", "\"") : "";
+    }
+
+    private static String extraerNumero(String json, String clave) {
+        Pattern p = Pattern.compile("\"" + clave + "\"\\s*:\\s*(-?\\d+)");
+        Matcher m = p.matcher(json);
+        return m.find() ? m.group(1) : "";
     }
 
     private static List<PuntoRuta> extraerRuta(String json) {

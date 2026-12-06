@@ -58,6 +58,61 @@ public class AnuncioDAOMySQL implements AnuncioDAO {
     }
 
     @Override
+    public boolean actualizar(Anuncio anuncio) {
+        String sqlAnuncio = "UPDATE anuncios SET titulo = ?, descripcion = ?, tipo = ?, contacto = ? " +
+                          "WHERE id_anuncio = ? AND activo = 1";
+        String sqlBorrarRuta = "DELETE FROM puntos_ruta WHERE id_anuncio = ?";
+        String sqlInsertRuta = "INSERT INTO puntos_ruta (id_anuncio, orden, latitud, longitud) VALUES (?, ?, ?, ?)";
+
+        try (Connection conn = ConexionBD.obtenerConexion()) {
+            conn.setAutoCommit(false);
+            try {
+                int filasAfectadas;
+                try (PreparedStatement stmt = conn.prepareStatement(sqlAnuncio)) {
+                    stmt.setString(1, anuncio.getTitulo());
+                    stmt.setString(2, anuncio.getDescripcion());
+                    stmt.setString(3, anuncio.getTipo().name());
+                    stmt.setString(4, anuncio.getContacto());
+                    stmt.setInt(5, anuncio.getId());
+                    filasAfectadas = stmt.executeUpdate();
+                }
+
+                if (filasAfectadas == 0) {
+                    conn.rollback();
+                    return false;
+                }
+
+                try (PreparedStatement stmtBorrar = conn.prepareStatement(sqlBorrarRuta)) {
+                    stmtBorrar.setInt(1, anuncio.getId());
+                    stmtBorrar.executeUpdate();
+                }
+
+                if (!anuncio.getRuta().isEmpty()) {
+                    try (PreparedStatement stmtRuta = conn.prepareStatement(sqlInsertRuta)) {
+                        int orden = 1;
+                        for (PuntoRuta punto : anuncio.getRuta()) {
+                            stmtRuta.setInt(1, anuncio.getId());
+                            stmtRuta.setInt(2, orden++);
+                            stmtRuta.setDouble(3, punto.getLatitud());
+                            stmtRuta.setDouble(4, punto.getLongitud());
+                            stmtRuta.addBatch();
+                        }
+                        stmtRuta.executeBatch();
+                    }
+                }
+
+                conn.commit();
+                return true;
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al actualizar anuncio en MySQL: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
     public List<Anuncio> listarActivos() {
         String sql = "SELECT a.*, u.nombre, u.correo_institucional, u.telefono, u.carrera " +
                      "FROM anuncios a JOIN usuarios u ON a.id_autor = u.id_usuario " +

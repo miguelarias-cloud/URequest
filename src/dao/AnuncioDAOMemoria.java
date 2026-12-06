@@ -47,4 +47,19 @@ public class AnuncioDAOMemoria implements AnuncioDAO {
             return true;
         }).orElse(false);
     }
+    
+    @Override
+public boolean actualizar(Anuncio anuncio) {
+    if (anuncio == null) {
+        return false;
+    }
+    for (int i = 0; i < anuncios.size(); i++) {
+        Anuncio actual = anuncios.get(i);
+        if (actual.getId() == anuncio.getId() && actual.isActivo()) {
+            anuncios.set(i, anuncio);
+            return true;
+        }
+    }
+    return false;
+}
 }

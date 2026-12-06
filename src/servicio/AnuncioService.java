@@ -41,6 +41,53 @@ public class AnuncioService {
         return anuncioDAO.guardar(nuevo);
     }
 
+    public Anuncio editarAnuncio(int idAnuncio, String titulo, TipoAnuncio tipo, String descripcion,
+            String contacto, List<PuntoRuta> ruta, Usuario usuarioSolicitante) {
+        if (usuarioSolicitante == null) {
+            throw new SecurityException("Debes iniciar sesión para editar un anuncio.");
+        }
+
+        Anuncio existente = anuncioDAO.buscarPorId(idAnuncio)
+                .orElseThrow(() -> new IllegalArgumentException("Anuncio no encontrado."));
+
+        if (existente.getAutor().getId() != usuarioSolicitante.getId()) {
+            throw new SecurityException("No tienes permiso para editar un anuncio de otro usuario.");
+        }
+        if (tipo == null) {
+            throw new IllegalArgumentException("Debes seleccionar el tipo de anuncio.");
+        }
+        if (titulo == null || titulo.isBlank() || descripcion == null || descripcion.isBlank()) {
+            throw new IllegalArgumentException("El título y la descripción son obligatorios.");
+        }
+        if (!esContactoValido(contacto)) {
+            throw new IllegalArgumentException("El contacto debe ser un correo válido o un teléfono de 7 a 15 dígitos.");
+        }
+
+        List<PuntoRuta> rutaAnuncio = ruta == null ? List.of() : ruta;
+        if (tipo == TipoAnuncio.TRANSPORTE && rutaAnuncio.size() < 2) {
+            throw new IllegalArgumentException("Un anuncio de transporte requiere al menos dos puntos de ruta.");
+        }
+        if (tipo != TipoAnuncio.TRANSPORTE && !rutaAnuncio.isEmpty()) {
+            throw new IllegalArgumentException("Solo los anuncios de transporte pueden incluir una ruta.");
+        }
+
+        Anuncio actualizado = new Anuncio(
+                existente.getId(),
+                titulo.trim(),
+                descripcion.trim(),
+                tipo,
+                contacto.trim(),
+                existente.getAutor(),
+                rutaAnuncio
+        );
+
+        boolean ok = anuncioDAO.actualizar(actualizado);
+        if (!ok) {
+            throw new IllegalStateException("No se pudo actualizar el anuncio.");
+        }
+        return actualizado;
+    }
+
     public List<Anuncio> obtenerTodosLosAnuncios() {
         return anuncioDAO.listarActivos();
     }

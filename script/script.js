@@ -169,6 +169,7 @@ function initApplicationPage() {
     let routeMap = null;
     let routeLayer = null;
     let detailMap = null;
+    let editingAdId = null;
     let activeFilterType = "TODOS";
     let activeSearchText = "";
 
@@ -246,6 +247,32 @@ function initApplicationPage() {
         const isTransport = form.elements.tipo.value === "TRANSPORTE";
         routeSection.hidden = !isTransport;
         if (isTransport) initializeRouteMap();
+    }
+
+    function openEditAd(ad) {
+        editingAdId = ad.id;
+        form.reset();
+        showMessage(message, "", false);
+
+        form.elements.titulo.value = ad.titulo || "";
+        form.elements.tipo.value = ad.tipo || "PRODUCTO";
+        description.value = ad.descripcion || "";
+        counter.textContent = `${description.value.length}/500`;
+        contactInput.value = ad.contacto || user.correo;
+
+        resetRoute();
+        updateTypeFields();
+
+        if (ad.tipo === "TRANSPORTE" && Array.isArray(ad.ruta)) {
+            ad.ruta.forEach((pt) => {
+                if (Array.isArray(pt) && pt.length >= 2) {
+                    routePoints.push([Number(pt[0]), Number(pt[1])]);
+                }
+            });
+            drawSelectedRoute();
+        }
+
+        dialog.showModal();
     }
 
     function openAdDetails(ad) {
@@ -326,12 +353,19 @@ function initApplicationPage() {
         content.append(badge, title, text, metadata, contact);
 
         if (isOwnAdsPage && ad.autorCorreo === user.correo) {
+            const btnEditar = document.createElement("button");
+            btnEditar.type = "button";
+            btnEditar.className = "btn-editar-anuncio";
+            btnEditar.textContent = "Editar anuncio";
+            btnEditar.addEventListener("click", () => openEditAd(ad));
+
             const btnEliminar = document.createElement("button");
             btnEliminar.type = "button";
             btnEliminar.className = "btn-eliminar-anuncio";
             btnEliminar.textContent = "Eliminar anuncio";
             btnEliminar.addEventListener("click", () => deleteAd(ad.id));
-            content.appendChild(btnEliminar);
+
+            content.append(btnEditar, btnEliminar);
         }
 
         card.appendChild(content);
@@ -398,6 +432,7 @@ function initApplicationPage() {
     });
 
     document.getElementById("btn_crear_anuncio").addEventListener("click", () => {
+        editingAdId = null;
         closeMenu();
         form.reset();
         contactInput.value = user.correo;
@@ -448,7 +483,9 @@ function initApplicationPage() {
             return;
         }
 
+        const isEditing = editingAdId !== null;
         const payload = {
+            ...(isEditing ? { id: editingAdId } : {}),
             titulo: String(formData.get("titulo") || "").trim(),
             tipo,
             descripcion: String(formData.get("descripcion") || "").trim(),
@@ -459,13 +496,14 @@ function initApplicationPage() {
 
         try {
             const response = await fetch("/api/anuncios", {
-                method: "POST",
+                method: isEditing ? "PUT" : "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload)
             });
             const data = await response.json();
             if (!response.ok) throw new Error(data.error || "No se pudo guardar el anuncio.");
 
+            editingAdId = null;
             dialog.close();
             renderAds();
         } catch (error) {

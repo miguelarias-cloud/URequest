@@ -11,4 +11,5 @@ public interface AnuncioDAO {
     List<Anuncio> buscarPorTipo(TipoAnuncio tipo);
     Optional<Anuncio> buscarPorId(int id);
     boolean eliminar(int id);
+    boolean actualizar(Anuncio anuncio);
 }
