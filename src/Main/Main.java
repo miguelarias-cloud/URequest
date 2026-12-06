@@ -202,11 +202,30 @@ public class Main {
 
     private static List<PuntoRuta> extraerRuta(String json) {
         List<PuntoRuta> puntos = new ArrayList<>();
-        Pattern pArr = Pattern.compile("\"ruta\"\\s*:\\s*\\[(.*?)\\]", Pattern.DOTALL);
-        Matcher mArr = pArr.matcher(json);
-        if (mArr.find()) {
+        int idxRuta = json.indexOf("\"ruta\"");
+        if (idxRuta == -1) return puntos;
+
+        int inicio = json.indexOf('[', idxRuta);
+        if (inicio == -1) return puntos;
+
+        int nivel = 0;
+        int fin = -1;
+        for (int i = inicio; i < json.length(); i++) {
+            char c = json.charAt(i);
+            if (c == '[') nivel++;
+            else if (c == ']') {
+                nivel--;
+                if (nivel == 0) {
+                    fin = i;
+                    break;
+                }
+            }
+        }
+
+        if (fin > inicio) {
+            String contenidoRuta = json.substring(inicio + 1, fin);
             Pattern pPar = Pattern.compile("\\[\\s*(-?\\d+(?:\\.\\d+)?)\\s*,\\s*(-?\\d+(?:\\.\\d+)?)\\s*\\]");
-            Matcher mPar = pPar.matcher(mArr.group(1));
+            Matcher mPar = pPar.matcher(contenidoRuta);
             while (mPar.find()) {
                 puntos.add(new PuntoRuta(Double.parseDouble(mPar.group(1)), Double.parseDouble(mPar.group(2))));
             }
